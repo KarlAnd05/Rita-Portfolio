@@ -62,9 +62,9 @@ export function MenuSheet({ current, onClose, goTo }: Props) {
         <div className="menu__head">
           <div>
             <h2 id="menu-title" className="menu__title">
-              Pick a paint
+              Choose a colour
             </h2>
-            <p className="menu__sub">Each colour opens a page</p>
+            <p className="menu__sub">Each one opens a page</p>
           </div>
           <button ref={closeRef} type="button" className="btn btn--ghost btn--icon" aria-label="Close menu" onClick={onClose}>
             <X size={18} aria-hidden="true" />

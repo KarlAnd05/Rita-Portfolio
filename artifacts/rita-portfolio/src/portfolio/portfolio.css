@@ -334,7 +334,7 @@ body {
 .frame__row { display: flex; gap: 24px; }
 /* pictures in a row share one height; multiply lets the paper show through their white areas */
 .pic { flex: calc(var(--r) * 10) 1 0; min-width: 0; padding: 0; border: 0; background: none; mix-blend-mode: multiply; transition: opacity 0.2s ease; }
-.site .pic { cursor: zoom-in; }
+.site .pic { cursor: inherit; }
 .pic:hover { opacity: 0.88; }
 .pic img { display: block; width: 100%; height: auto; }
 
@@ -486,37 +486,9 @@ a:focus-visible .hl { background-size: 100% 100%; }
 .nb__row--email { padding-bottom: 8px; }
 .nb__actions { flex-wrap: wrap; gap: 12px; height: auto; min-height: var(--rule); padding-top: 10px; }
 
-.note {
-  position: absolute;
-  top: calc(var(--rule) * 2 + 40px);
-  right: 64px;
-  width: 250px;
-  padding: 30px 24px 26px;
-  box-sizing: border-box;
-  background: #ffe27a;
-  transform: rotate(-3deg);
-  box-shadow: 0 16px 26px -14px rgba(70, 50, 0, 0.45);
-  font-family: var(--font-hand);
-  font-weight: 600;
-  font-size: 23px;
-  line-height: 1.3;
-  color: var(--ink);
-}
-.note::before {
-  content: '';
-  position: absolute;
-  top: -12px;
-  left: 50%;
-  width: 92px;
-  height: 26px;
-  margin-left: -46px;
-  background: rgba(255, 255, 255, 0.6);
-  transform: rotate(4deg);
-}
 .confetti { position: absolute; right: 100px; bottom: 48px; width: 170px; height: auto; }
 
 @container (max-width: 980px) {
-  .note,
   .confetti { display: none; }
 }
 @container (max-width: 860px) {
@@ -555,14 +527,12 @@ a:focus-visible .hl { background-size: 100% 100%; }
 }
 .blob { outline: none; }
 .blob__body,
-.blob__smear { transition: transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1); }
-.blob__body { filter: drop-shadow(0 1.5px 1.5px rgba(60, 35, 10, 0.4)); }
-/* paint is dragged across the board when its page is open */
-.blob__smear { transform: scaleX(0); transition-timing-function: ease-out; }
+.blob__drops { transition: transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1); }
+.blob__drops { transform: scale(0); }
 .blob:hover .blob__body,
-.blob:focus-visible .blob__body { transform: scale(1.18); }
-.blob[aria-current] .blob__body { transform: scale(1.4, 1.2); }
-.blob[aria-current] .blob__smear { transform: scaleX(1); }
+.blob:focus-visible .blob__body { transform: scale(1.2); }
+.blob[aria-current] .blob__body { transform: scale(1.45); }
+.blob[aria-current] .blob__drops { transform: scale(1); }
 .blob:focus-visible .blob__body { filter: drop-shadow(0 0 2px var(--red)) drop-shadow(0 0 2px var(--red)); }
 
 .now {
@@ -606,6 +576,9 @@ a:focus-visible .hl { background-size: 100% 100%; }
 .crowd a:hover svg,
 .crowd a:focus-visible svg,
 .crowd a[aria-current] svg { color: var(--paint); }
+.foot__links { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
+.btn--sun { background: var(--yellow); color: #111; padding: 0 22px; }
+.btn--sun:hover { background: #ffd23f; }
 .foot__copy { margin: 0; font-size: 14px; color: var(--mute); }
 
 /* one piece of confetti, shaped like the strokes around her stick man */
@@ -810,16 +783,15 @@ a:focus-visible .hl { background-size: 100% 100%; }
   border-radius: 16px;
   border: 3px solid transparent;
   box-sizing: border-box;
-  background: #d7b58f;
-  box-shadow: inset 0 0 0 1px rgba(102, 66, 25, 0.5);
+  background: #fff;
+  box-shadow: inset 0 0 0 1.5px var(--line);
   text-decoration: none;
   transition: transform 0.2s ease;
 }
 .tile:hover { transform: translateY(-2px); }
-.tile[aria-current='true'] { border-color: var(--ink); }
-.tile svg { overflow: visible; filter: drop-shadow(0 2px 1.5px rgba(40, 20, 0, 0.3)); }
-.tile__label { font-size: 12px; font-weight: 700; line-height: 1.25; text-align: center; color: #2a1606; }
-.tile__num { font-size: 11px; font-weight: 700; color: #4a2c0e; }
+.tile[aria-current='true'] { border-color: var(--blue); }
+.tile__label { font-size: 12px; font-weight: 700; line-height: 1.25; text-align: center; color: var(--ink); }
+.tile__num { font-size: 11px; font-weight: 700; color: var(--mute); }
 .tile__now {
   position: absolute;
   top: 6px;

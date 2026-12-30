@@ -2,35 +2,24 @@ import type { MouseEvent } from 'react';
 
 import { pageById, paints, sectionId } from './data';
 
-/** Lighting that makes flat shapes look like wet paint. Rendered once, used by every Blob. */
-export function PaintFilter() {
-  return (
-    <svg width="0" height="0" style={{ position: 'absolute' }} aria-hidden="true">
-      <filter id="wet-paint" x="-20%" y="-20%" width="140%" height="140%" colorInterpolationFilters="sRGB">
-        <feGaussianBlur in="SourceAlpha" stdDeviation="2.4" result="height" />
-        <feDiffuseLighting in="height" surfaceScale="1.7" diffuseConstant="1.2" lightingColor="#fff" result="shade">
-          <feDistantLight azimuth="235" elevation="55" />
-        </feDiffuseLighting>
-        <feComposite in="shade" in2="SourceGraphic" operator="arithmetic" k1="1" result="body" />
-        <feSpecularLighting in="height" surfaceScale="3" specularConstant="0.8" specularExponent="38" lightingColor="#fff" result="gloss">
-          <feDistantLight azimuth="235" elevation="52" />
-        </feSpecularLighting>
-        <feComposite in="gloss" in2="SourceAlpha" operator="in" result="gloss" />
-        <feMerge>
-          <feMergeNode in="body" />
-          <feMergeNode in="gloss" />
-        </feMerge>
-      </filter>
-    </svg>
-  );
-}
+const SPOT = 'M-1-14C6-16 9-10 13-7C17-2 12 4 11 8C7 15-1 13-7 13C-14 12-14 5-13 0C-15-7-9-13-1-14Z';
 
-/** A squeezed-out dollop of paint, about 32 units wide, centred on 0,0. */
+/** A flat spot of paint, about 28 units wide, centred on 0,0. Its drops splash out when `.blob` is current. */
 export function Blob({ color }: { color: string }) {
   return (
     <g className="blob__body" fill={color}>
-      <path filter="url(#wet-paint)" d="M-3-15C2-17 5-13 9-12C15-10 16-5 15 0C18 5 14 11 9 12C6 17-1 16-5 14C-11 15-15 10-14 4C-18-1-15-8-10-10C-9-13-6-14-3-15Z" />
-      <path filter="url(#wet-paint)" d="M-7 4C-10-3-5-10 3-9C6-9 8-11 7-14C13-12 13-3 9 2C5 8-4 10-7 4Z" />
+      <g className="blob__drops">
+        <circle cx="-18" cy="-8" r="2.6" />
+        <circle cx="-9" cy="-19" r="1.8" />
+        <circle cx="13" cy="-16" r="2.8" />
+        <circle cx="20" cy="2" r="1.9" />
+        <circle cx="12" cy="17" r="2.4" />
+        <circle cx="-13" cy="16" r="2" />
+      </g>
+      <path d={SPOT} transform="translate(0.8 1.8)" />
+      <path d={SPOT} transform="translate(0.8 1.8)" fill="#000" opacity="0.2" />
+      <path d={SPOT} stroke="#000" strokeOpacity="0.16" strokeWidth="0.8" />
+      <path d="M-8.5-1.5C-8.5-5.5-6-8.5-2-9.5" fill="none" stroke="#fff" strokeWidth="2.6" strokeLinecap="round" opacity="0.75" />
     </g>
   );
 }
@@ -41,7 +30,7 @@ type Props = {
   onPick: (page: number) => void;
 };
 
-/** The paint board: each blob jumps to a page, and the current page's paint gets smudged. */
+/** The paint board: each blob jumps to a page, and the current page's paint grows and splashes. */
 export function PaintPalette({ current, onHover, onPick }: Props) {
   return (
     <svg
@@ -62,8 +51,6 @@ export function PaintPalette({ current, onHover, onPick }: Props) {
 
       {paints.map((p) => {
         const page = pageById(p.page);
-        // smear towards the middle of the board
-        const angle = (Math.atan2(108 - p.y, 126 - p.x) * 180) / Math.PI;
         return (
           <a
             key={p.page}
@@ -82,14 +69,6 @@ export function PaintPalette({ current, onHover, onPick }: Props) {
             <title>{page.title}</title>
             <g transform={`translate(${p.x} ${p.y})`}>
               <circle r="20" fill="transparent" />
-              <g transform={`rotate(${angle})`}>
-                <path
-                  className="blob__smear"
-                  filter="url(#wet-paint)"
-                  fill={page.color}
-                  d="M-4-13C12-16 30-14 52-10C45-8 42-7 40-5C50-5 58-3 64 0C54 1 46 1 43 3C50 4 54 6 57 9C40 9 16 15-4 13Z"
-                />
-              </g>
               <Blob color={page.color} />
             </g>
           </a>

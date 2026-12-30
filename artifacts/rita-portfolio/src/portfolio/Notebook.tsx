@@ -179,7 +179,6 @@ export function Contact() {
           Download PDF portfolio
         </a>
       </div>
-      <div className="note">Thanks for flipping through! Let’s make something together.</div>
       <img className="confetti" src={asset('art/confetti.svg')} alt="" />
     </div>
   );

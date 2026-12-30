@@ -2,6 +2,9 @@ import { useCallback, useEffect, useState, type CSSProperties, type MouseEvent }
 import { ArrowRight, ChevronDown, ChevronUp, Download } from 'lucide-react';
 
 import {
+  EMAIL,
+  INSTAGRAM_URL,
+  LINKEDIN_URL,
   PDF_URL,
   apps,
   asset,
@@ -21,8 +24,8 @@ import { PaintDots, Squiggle, StickFigure } from './portfolio/Decor';
 import { MenuSheet } from './portfolio/MenuSheet';
 import { Contact, Contents } from './portfolio/Notebook';
 import { PageViewer } from './portfolio/PageViewer';
-import { PaintFilter, PaintPalette } from './portfolio/PaintPalette';
-import { PaintTrail } from './portfolio/PaintTrail';
+import { PaintPalette } from './portfolio/PaintPalette';
+import { PaintTrail, brush } from './portfolio/PaintTrail';
 import './portfolio/portfolio.css';
 
 const NAV = [
@@ -229,12 +232,12 @@ export default function App() {
   const activeNav = NAV.find((n) => n.pages.includes(current));
 
   const siteVars = {
-    '--brush': `url(${asset('brush-cursor.png')}) 12 78, auto`,
+    // under 52px tall, or Chrome hides it near the window edges; Safari can't use an SVG cursor and takes the PNG
+    '--brush': `url("${brush(inkOf(shown))}") 2 51, url(${asset('brush-cursor.png')}) 4 88, auto`,
   } as CSSProperties;
 
   return (
     <div className="site" style={siteVars}>
-      <PaintFilter />
       <a className="skip" href={`#${sectionId(3)}`}>
         Skip to the work
       </a>
@@ -369,6 +372,17 @@ export default function App() {
             </a>
           ))}
         </nav>
+        <div className="foot__links">
+          <a className="btn btn--sun" href={`mailto:${EMAIL}`}>
+            {EMAIL}
+          </a>
+          <a className="btn btn--soft" href={INSTAGRAM_URL} target="_blank" rel="noreferrer">
+            Instagram
+          </a>
+          <a className="btn btn--soft" href={LINKEDIN_URL} target="_blank" rel="noreferrer">
+            LinkedIn
+          </a>
+        </div>
         <p className="foot__copy">© {new Date().getFullYear()} Rita Matar</p>
       </footer>
 
