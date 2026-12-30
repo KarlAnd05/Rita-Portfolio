@@ -9,20 +9,13 @@ import {
   PDF_URL,
   PHONE_DISPLAY,
   PHONE_HREF,
+  asset,
+  inkOf,
   pageById,
   projects,
   sectionId,
 } from './data';
-import {
-  Confetti,
-  InstagramIcon,
-  LinkedInIcon,
-  MailIcon,
-  PhoneIcon,
-  PinIcon,
-  Star,
-  StickFigure,
-} from './Decor';
+import { StickFigure } from './Decor';
 
 type GoTo = (page: number) => void;
 
@@ -54,8 +47,8 @@ function TocRow({
   const p = pageById(page);
   return (
     <a className="nb__row" {...linkTo(page, goTo)}>
-      <Star className="nb__star" />
-      <span className="nb__row-text hl" style={hl(p.highlight)}>
+      <img className="nb__star" src={asset('art/star.svg')} alt="" />
+      <span className="nb__row-text hl" style={hl(inkOf(p))}>
         {label}
       </span>
       {extra && <span className="nb__extra">{extra}</span>}
@@ -64,21 +57,19 @@ function TocRow({
   );
 }
 
-/** The Contents page, rebuilt as real links in the same notebook style. */
+/** The Contents page as real links on ruled lines. */
 export function Contents({ goTo }: { goTo: GoTo }) {
   return (
     <nav aria-label="Contents" className="nb">
       <div className="nb__margin" aria-hidden="true" />
-      <p className="nb__title" aria-hidden="true">
-        Contents:
-      </p>
+      <h2 className="nb__title">Contents:</h2>
       <TocRow page={3} label="About me" goTo={goTo} />
-      <TocRow page={4} label="Design Projects" extra="Digital & Print" pnum="04–10" goTo={goTo} />
+      <TocRow page={4} label="Design Projects" extra="Digital & Print" pnum="04-10" goTo={goTo} />
       <div className="nb__grid">
         {projects.map((p) => (
           <a key={p.n} className="nb__proj" {...linkTo(p.n, goTo)}>
             <span className="nb__dash" aria-hidden="true" />
-            <span className="nb__proj-text hl" style={hl(p.highlight)}>
+            <span className="nb__proj-text hl" style={hl(inkOf(p))}>
               {p.title}
             </span>
             <span className="nb__pnum">
@@ -95,10 +86,10 @@ export function Contents({ goTo }: { goTo: GoTo }) {
   );
 }
 
-function ContactRow({ icon, children, className }: { icon: ReactNode; children: ReactNode; className?: string }) {
+function ContactRow({ icon, children, className }: { icon: string; children: ReactNode; className?: string }) {
   return (
     <div className={`nb__row${className ? ` ${className}` : ''}`}>
-      {icon}
+      <img className="nb__icon" src={asset(`art/${icon}.svg`)} alt="" />
       {children}
     </div>
   );
@@ -140,21 +131,19 @@ export function Contact() {
   return (
     <div className="nb">
       <div className="nb__margin" aria-hidden="true" />
-      <p className="nb__title" aria-hidden="true">
-        Contact info:
-      </p>
-      <ContactRow icon={<PhoneIcon className="nb__icon" />}>
+      <h2 className="nb__title">Contact info:</h2>
+      <ContactRow icon="phone">
         <a className="nb__link" href={PHONE_HREF}>
           <span className="sr-only">Phone: </span>
           {PHONE_DISPLAY}
         </a>
       </ContactRow>
-      <ContactRow icon={<PinIcon className="nb__icon" />}>
+      <ContactRow icon="pin">
         <span className="nb__text">
           <span className="sr-only">Location: </span>Hadat, Lebanon
         </span>
       </ContactRow>
-      <ContactRow icon={<MailIcon className="nb__icon" />} className="nb__row--email">
+      <ContactRow icon="mail" className="nb__row--email">
         <a className="nb__link" href={`mailto:${EMAIL}`}>
           <span className="sr-only">Email: </span>
           {EMAIL}
@@ -167,13 +156,13 @@ export function Contact() {
           {copied ? 'Email address copied' : ''}
         </span>
       </ContactRow>
-      <ContactRow icon={<InstagramIcon className="nb__icon" />}>
+      <ContactRow icon="instagram">
         <a className="nb__link" href={INSTAGRAM_URL} target="_blank" rel="noreferrer">
           <span className="sr-only">Instagram: </span>
           {INSTAGRAM_HANDLE}
         </a>
       </ContactRow>
-      <ContactRow icon={<LinkedInIcon className="nb__icon" />}>
+      <ContactRow icon="linkedin">
         <a className="nb__link" href={LINKEDIN_URL} target="_blank" rel="noreferrer">
           <span className="sr-only">LinkedIn: </span>
           Rita Matar
@@ -191,7 +180,7 @@ export function Contact() {
         </a>
       </div>
       <div className="note">Thanks for flipping through! Let’s make something together.</div>
-      <Confetti className="confetti" />
+      <img className="confetti" src={asset('art/confetti.svg')} alt="" />
     </div>
   );
 }

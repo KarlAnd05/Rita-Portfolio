@@ -1,11 +1,10 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
 import { ChevronLeft, ChevronRight, Download, Minus, Plus, X } from 'lucide-react';
 
-import { pages } from './data';
+import { pics } from './data';
 
 const ZOOMS = [1, 1.5, 2] as const;
 const ZOOM_LABELS = ['Fit', '150%', '200%'];
-const RATIO = 2526 / 1786;
 
 type Props = {
   index: number;
@@ -13,10 +12,11 @@ type Props = {
   onClose: () => void;
 };
 
-/** Full-screen page viewer with keyboard, swipe, zoom and thumbnails. */
+/** Full-screen picture viewer with keyboard, swipe, zoom and thumbnails. */
 export function PageViewer({ index, onChange, onClose }: Props) {
-  const page = pages[index];
-  const last = pages.length - 1;
+  const pic = pics[index];
+  const last = pics.length - 1;
+  const ratio = pic.w / pic.h;
   const [zoom, setZoom] = useState(0);
   const [fit, setFit] = useState<{ w: number; h: number } | null>(null);
 
@@ -41,7 +41,7 @@ export function PageViewer({ index, onChange, onClose }: Props) {
     const active = thumbsRef.current?.querySelector<HTMLElement>('[aria-current="true"]');
     active?.scrollIntoView({ block: 'nearest', inline: 'center' });
     [index - 1, index + 1].forEach((i) => {
-      if (pages[i]) new Image().src = pages[i].img;
+      if (pics[i]) new Image().src = pics[i].src;
     });
   }, [index]);
 
@@ -64,14 +64,14 @@ export function PageViewer({ index, onChange, onClose }: Props) {
     const measure = () => {
       const { clientWidth: w, clientHeight: h } = frame;
       if (!w || !h) return;
-      const width = Math.min(w, h * RATIO);
-      setFit({ w: Math.round(width), h: Math.round(width / RATIO) });
+      const width = Math.min(w, h * ratio);
+      setFit({ w: Math.round(width), h: Math.round(width / ratio) });
     };
     measure();
     const ro = new ResizeObserver(measure);
     ro.observe(frame);
     return () => ro.disconnect();
-  }, []);
+  }, [ratio]);
 
   // keep the zoomed image centred
   useLayoutEffect(() => {
@@ -128,13 +128,12 @@ export function PageViewer({ index, onChange, onClose }: Props) {
     >
       <div className="viewer__bar">
         <span className="viewer__count">
-          {page.num} / {String(pages.length).padStart(2, '0')}
+          {index + 1} / {pics.length}
         </span>
-        <span className="dot" style={{ background: page.color }} aria-hidden="true" />
+        <span className="dot" style={{ background: pic.color }} aria-hidden="true" />
         <h2 id="viewer-title" className="viewer__title">
-          {page.title}
+          {pic.title}
         </h2>
-        <span className="viewer__meta">{page.meta}</span>
         <div className="viewer__tools">
           <div className="zoom" role="group" aria-label="Zoom">
             <button
@@ -161,9 +160,9 @@ export function PageViewer({ index, onChange, onClose }: Props) {
           </div>
           <a
             className="ibtn viewer__download"
-            href={page.img}
-            download={`Rita_Matar_page_${page.num}.jpg`}
-            aria-label={`Download page ${page.num}`}
+            href={pic.src}
+            download
+            aria-label="Download this picture"
           >
             <Download size={18} aria-hidden="true" />
           </a>
@@ -177,7 +176,7 @@ export function PageViewer({ index, onChange, onClose }: Props) {
         <button
           type="button"
           className="ibtn ibtn--lg"
-          aria-label="Previous page"
+          aria-label="Previous picture"
           disabled={index === 0}
           onClick={() => go(index - 1)}
         >
@@ -215,12 +214,12 @@ export function PageViewer({ index, onChange, onClose }: Props) {
           onMouseUp={() => (drag.current = null)}
           onMouseLeave={() => (drag.current = null)}
         >
-          <img key={page.img} src={page.img} alt={page.alt} style={imgStyle} draggable={false} />
+          <img key={pic.src} src={pic.src} alt={pic.alt} style={imgStyle} draggable={false} />
         </div>
         <button
           type="button"
           className="ibtn ibtn--lg"
-          aria-label="Next page"
+          aria-label="Next picture"
           disabled={index === last}
           onClick={() => go(index + 1)}
         >
@@ -233,7 +232,7 @@ export function PageViewer({ index, onChange, onClose }: Props) {
           <button
             type="button"
             className="ibtn"
-            aria-label="Previous page"
+            aria-label="Previous picture"
             disabled={index === 0}
             onClick={() => go(index - 1)}
           >
@@ -243,25 +242,25 @@ export function PageViewer({ index, onChange, onClose }: Props) {
           <button
             type="button"
             className="ibtn"
-            aria-label="Next page"
+            aria-label="Next picture"
             disabled={index === last}
             onClick={() => go(index + 1)}
           >
             <ChevronRight size={20} aria-hidden="true" />
           </button>
         </div>
-        <div ref={thumbsRef} className="thumbs" aria-label="All pages">
-          {pages.map((p, i) => (
+        <div ref={thumbsRef} className="thumbs" aria-label="All pictures">
+          {pics.map((p, i) => (
             <button
-              key={p.n}
+              key={p.src}
               type="button"
               className="thumb"
-              aria-label={`Page ${p.num}: ${p.title}`}
+              aria-label={`${p.title}: ${p.alt}`}
               aria-current={i === index ? 'true' : undefined}
-              style={{ '--thumb': p.color === '#FFFFFF' ? '#F2692E' : p.color } as CSSProperties}
+              style={{ '--thumb': p.color } as CSSProperties}
               onClick={() => go(i)}
             >
-              <img src={p.thumb} alt="" loading="lazy" />
+              <img src={p.sm} alt="" loading="lazy" />
             </button>
           ))}
         </div>

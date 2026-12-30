@@ -10,149 +10,142 @@ export const INSTAGRAM_HANDLE = 'rita.matarr';
 export const INSTAGRAM_URL = 'https://www.instagram.com/rita.matarr';
 export const LINKEDIN_URL = 'https://www.linkedin.com/in/rita-matar-5656323aa';
 
+// Main colours, exactly as in the PDF
+const RED = '#D41F26';
+const YELLOW = '#FEC20F';
+const BLUE = '#3F4DA1';
+
+export type Pic = { src: string; sm: string; w: number; h: number; alt: string };
+
+const pic = (name: string, w: number, h: number, alt: string): Pic => ({
+  src: asset(`pics/${name}.webp`),
+  sm: asset(`pics/${name}-sm.webp`),
+  w,
+  h,
+  alt,
+});
+
 export type Page = {
-  /** 1-based page number in the PDF */
+  /** page number, as in the PDF */
   n: number;
   num: string;
   title: string;
   meta: string;
-  /** paint colour used for dots, highlights and the palette */
+  /** the page's paint */
   color: string;
-  /** darker stroke for the paint blob */
-  dark: string;
-  /** full-resolution page (2526 px wide) */
-  img: string;
-  /** 1280 px version for phones and tablets */
-  imgSm: string;
-  /** 240 px thumbnail for the viewer strip */
-  thumb: string;
-  alt: string;
-  /** short write-up, shown as real text under the page on small screens */
-  desc?: string;
-  /** a translucent version of the paint for the highlighter effect */
-  highlight: string;
+  /** readable text colour on top of the paint */
+  on?: string;
+  body?: string;
+  /** rows of pictures, top to bottom */
+  rows?: Pic[][];
+  /** write-up goes under the pictures instead of above */
+  textBelow?: boolean;
 };
 
-const rawPages: Array<Omit<Page, 'imgSm' | 'thumb'>> = [
-  {
-    n: 1, num: '01', title: 'Portfolio', meta: 'Rita Matar · Graphic Design & Advertising Student',
-    color: '#2E3192', dark: '#1B1E4B', highlight: 'rgba(46, 49, 146, 0.25)',
-    img: asset('pages/page_01.jpg'),
-    alt: 'Portfolio cover: hand-drawn PORTFOLIO lettering with a fez, a stick figure, a cedar, an evil eye, a pencil and a sun. Rita Matar, Graphic Design & Advertising Student.',
-  },
-  {
-    n: 2, num: '02', title: 'Contents', meta: 'Every line is a link — jump straight there',
-    color: '#2E3192', dark: '#1B1E4B', highlight: 'rgba(46, 49, 146, 0.25)',
-    img: asset('pages/page_02.jpg'),
-    alt: 'Contents page on lined notebook paper.',
-  },
-  {
-    n: 3, num: '03', title: 'About me', meta: 'Antonine University · Branding, illustration & editorial',
-    color: '#FFFFFF', dark: '#B5ADA0', highlight: 'rgba(244, 185, 33, 0.45)',
-    img: asset('pages/page_03.jpg'),
-    alt: 'About me: portrait of Rita Matar, a short bio, personal skills and the Adobe tools she uses.',
-    desc: 'Graphic design student at Antonine University (UA) who sees design as a way to tell stories and give meaning to ideas. Enjoys transforming concepts into clear, expressive visuals, especially through branding, illustration and editorial design.',
-  },
-  {
-    n: 4, num: '04', title: 'Crudo House', meta: 'Branding & Campaign Design · Illustrator, Photoshop',
-    color: '#754921', dark: '#3E2510', highlight: 'rgba(117, 73, 33, 0.25)',
-    img: asset('pages/page_04.jpg'),
-    alt: 'Crudo House café identity: logo, pattern, colour palette, ordering app screens, stationery, apron and cap mockups.',
-    desc: 'A warm, natural and inviting café identity. One visual system runs across print, merchandise and digital platforms, centred on freshness, authenticity and simplicity.',
-  },
-  {
-    n: 5, num: '05', title: 'Miny Gems', meta: 'Branding & Packaging · Illustrator',
-    color: '#F2692E', dark: '#B84610', highlight: 'rgba(242, 105, 46, 0.32)',
-    img: asset('pages/page_05.jpg'),
-    alt: 'Miny Gems packaging system: product box, inner tray, activity journal, explorer ID and collectible gem cards.',
-    desc: 'A complete packaging system for an educational gem excavation kit: product box, inner packaging, activity journal, collectible cards and explorer ID, built for a memorable unboxing for children.',
-  },
-  {
-    n: 6, num: '06', title: 'Unraveled', meta: 'Editorial Design · Illustrator, InDesign',
-    color: '#8BCED6', dark: '#4A9AA8', highlight: 'rgba(139, 206, 214, 0.55)',
-    img: asset('pages/page_06.jpg'),
-    alt: 'Unraveled book cover, back cover and spine in black and white.',
-    desc: 'Typography, illustration and book layout that reflect the story’s psychological themes. Cover, spine and back work together to speak about identity, memory and the complexity of the mind.',
-  },
-  {
-    n: 7, num: '07', title: 'McDonald’s', meta: 'Presentation Design · Illustrator',
-    color: '#FEC20F', dark: '#B88900', highlight: 'rgba(254, 194, 15, 0.45)',
-    img: asset('pages/page_07.jpg'),
-    alt: 'Marketing at McDonald’s presentation shown on a laptop, a tablet and a printed booklet.',
-    desc: 'A presentation on McDonald’s marketing strategy with a brand-driven, clean visual system: clear hierarchy, consistent layouts and the signature palette to simplify marketing concepts.',
-  },
-  {
-    n: 8, num: '08', title: 'Porsche Arabic', meta: 'Typography & Layout · Illustrator, InDesign',
-    color: '#3F4DA1', dark: '#1F2460', highlight: 'rgba(63, 77, 161, 0.25)',
-    img: asset('pages/page_08.jpg'),
-    alt: 'Arabic adaptation of the Porsche wordmark with construction guides, a key fob, paper and building signage.',
-    desc: 'A custom Arabic adaptation of Porsche’s wordmark that keeps its geometry, proportions and premium feel, refined through typographic analysis and real-world applications.',
-  },
-  {
-    n: 9, num: '09', title: 'Ferrari', meta: 'Web Design · Adobe XD',
-    color: '#C82027', dark: '#800D13', highlight: 'rgba(200, 32, 39, 0.25)',
-    img: asset('pages/page_09.jpg'),
-    alt: 'Responsive Scuderia Ferrari website concept on a laptop, a tablet and phones.',
-    desc: 'A responsive website concept for Scuderia Ferrari: iconic red, black and white, dynamic layouts, editorial-inspired type and engaging interactions.',
-  },
-  {
-    n: 10, num: '10', title: 'Mind Spill', meta: 'Illustration & Visual Storytelling · Illustrator',
-    color: '#FFD189', dark: '#C9960A', highlight: 'rgba(255, 209, 137, 0.7)',
-    img: asset('pages/page_10.jpg'),
-    alt: 'Mind Spill coffee shop logo with a walking cup character, and a letterhead mockup.',
-    desc: 'Branding for a coffee shop that encourages meaningful conversations. Warm tones, a playful illustrated logo and cohesive stationery invite customers to “spill what’s on their mind”.',
-  },
-  {
-    n: 11, num: '11', title: 'Social Work Designs', meta: 'Booklet covers · Instagram carousel campaign',
-    color: '#BA60A0', dark: '#7A3068', highlight: 'rgba(186, 96, 160, 0.35)',
-    img: asset('pages/page_11.jpg'),
-    alt: 'Six scouting booklet covers and The Mindful Box Instagram carousel.',
-    desc: 'Concept-driven booklet covers that tell individual scouting members’ stories, plus a multi-slide Instagram carousel promoting a scouting initiative.',
-  },
-  {
-    n: 12, num: '12', title: 'Contact info', meta: 'Tap to call, email or follow',
-    color: '#1597D5', dark: '#0B5F88', highlight: 'rgba(21, 151, 213, 0.3)',
-    img: asset('pages/page_12.jpg'),
-    alt: 'Contact info page with phone, location, email, Instagram and LinkedIn.',
-  },
-];
+export const portrait = pic('rita', 1188, 1583, 'Rita Matar smiling, outdoors, wearing glasses and a green hoodie');
 
-export const pages: Page[] = rawPages.map((p) => ({
-  ...p,
-  imgSm: asset(`pages/page_${p.num}-1280.jpg`),
-  thumb: asset(`pages/thumbs/page_${p.num}.jpg`),
-}));
+export const pages: Page[] = [
+  { n: 1, num: '01', title: 'Cover', meta: 'Graphic Design & Advertising Student', color: BLUE },
+  { n: 2, num: '02', title: 'Contents', meta: 'Every line jumps to its page', color: RED },
+  { n: 3, num: '03', title: 'About me', meta: 'Lebanese, Graphic Design Student', color: '#FFFFFF' },
+  {
+    n: 4, num: '04', title: 'Crudo House', color: '#754923', on: '#fff',
+    meta: 'Branding & Campaign Design, Adobe Illustrator and Photoshop',
+    body: 'Crudo House is a branding project developed to create a warm, natural, and inviting café identity. Through a cohesive visual system applied across print, merchandise, and digital platforms, the brand delivers a consistent experience centered on freshness, authenticity, and simplicity.',
+    rows: [
+      [pic('crudo-app', 2317, 1108, 'Crudo House brand board with logo, leaf pattern and colour palette, next to two phones showing the ordering app')],
+      [pic('crudo-print', 2400, 747, 'Crudo House letterhead, business cards, pen, apron and cap')],
+    ],
+  },
+  {
+    n: 5, num: '05', title: 'Miny Gems', color: '#F2692E', on: '#111',
+    meta: 'Branding & Packaging, Adobe Illustrator',
+    body: 'Miny Gems is a complete packaging system for an educational gem excavation kit, featuring the product box, inner packaging, activity journal, collectible cards, explorer ID, and supporting materials. The design combines a playful visual identity, colorful illustrations, and consistent branding to create an engaging and memorable unboxing experience for children.',
+    rows: [[pic('miny-gems', 2400, 1098, 'Miny Gems kit: box, open tray with tools, journal, explorer ID, booklets and eight gem cards')]],
+  },
+  {
+    n: 6, num: '06', title: 'Unraveled', color: '#8BCED6', on: '#111', textBelow: true,
+    meta: 'Editorial Design, Adobe Illustrator and InDesign',
+    body: 'Unraveled is an editorial design project that combines typography, illustration, and book layout to visually reflect the story’s psychological themes. Through a cohesive cover, spine, and back design, a strong visual identity was created, which communicates the idea of identity, memory, and the complexity of the human mind.',
+    rows: [[pic('unraveled', 2400, 1104, 'Unraveled book in black and white: front cover, back cover and spine')]],
+  },
+  {
+    n: 7, num: '07', title: 'McDonald’s', color: YELLOW, on: '#111',
+    meta: 'Presentations Design, Adobe Illustrator',
+    body: 'A presentation that showcases McDonald’s marketing strategy through a brand-driven and clean visual system. The design emphasizes hierarchy, consistency, and engaging layouts, using the company’s signature color palette and imagery to simplify marketing concepts.',
+    rows: [
+      [pic('mcdonalds-laptop', 2400, 1421, 'Marketing at McDonald’s title slide on a laptop')],
+      [
+        pic('mcdonalds-tablet', 1885, 1089, 'McDonald’s: a global icon slide on a tablet'),
+        pic('mcdonalds-book', 2400, 1186, 'The 4 P’s slide printed in a booklet'),
+      ],
+    ],
+  },
+  {
+    n: 8, num: '08', title: 'Porsche Arabic', color: BLUE, on: '#fff',
+    meta: 'Typography & Layout, Adobe Illustrator and InDesign',
+    body: 'A custom Arabic adaptation of Porsche’s iconic wordmark, designed to maintain the brand’s signature geometry, proportions, and premium aesthetic. The project focused on creating a bilingual identity through typographic analysis, iterative refinement, and real-world brand applications.',
+    rows: [[pic('porsche', 2400, 1314, 'Porsche wordmark in Latin and Arabic with construction guides, then on a key fob, paper and a building')]],
+  },
+  {
+    n: 9, num: '09', title: 'Ferrari', color: '#C82027', on: '#fff', textBelow: true,
+    meta: 'Web Design, Adobe Xd',
+    body: 'A responsive website concept designed for Scuderia Ferrari, combining bold visuals with an immersive user experience. The interface uses Ferrari’s iconic red, black, and white color palette, dynamic layouts, and high-quality imagery. The project focuses on strong visual hierarchy, editorial-inspired typography, and engaging interactions, creating a modern motorsport experience that balances performance, storytelling, and brand identity.',
+    rows: [[pic('ferrari', 2400, 1040, 'Scuderia Ferrari website on a tablet, laptop and phones')]],
+  },
+  {
+    n: 10, num: '10', title: 'Mind Spill', color: '#FFD189', on: '#111',
+    meta: 'Illustration & Visual Storytelling, Adobe Illustrator',
+    body: 'Mind Spill is a branding and illustrative design concept for a coffee shop that encourages meaningful conversations over coffee. The visual identity uses warm tones, playful illustrations in the logo, and cohesive stationery to create a welcoming brand that invites customers to “spill what’s on their mind”.',
+    rows: [
+      [
+        pic('mind-spill-logo', 1278, 1274, 'Mind Spill logo: a walking figure whose head is a spilling coffee cup'),
+        pic('mind-spill-letterhead', 2319, 2163, 'Mind Spill letterhead with a brown pen'),
+      ],
+    ],
+  },
+  {
+    n: 11, num: '11', title: 'Social Work Designs', color: '#BA60A0', on: '#111',
+    meta: 'Booklet covers and an Instagram carousel',
+    rows: [
+      [pic('booklets', 1986, 2735, 'Six scouting booklet covers: Take It Away, Power It Up, Rising Within Led Above, Ride The Light Of Your Shooting Star, Illumine Ta Synergie and Reckewing To Weigh The Anchor')],
+      [pic('mindful-box', 2400, 957, 'The Mindful Box Instagram carousel: lunch box photo, message and weekly menu')],
+    ],
+  },
+  { n: 12, num: '12', title: 'Contact info', meta: 'Tap to call, email or follow', color: YELLOW },
+];
 
 export const projects = pages.filter((p) => p.n >= 4 && p.n <= 10);
 
+/** Every picture in page order, for the full-size viewer. */
+export const pics = pages.flatMap((p) => (p.rows ?? []).flat().map((x) => ({ ...x, title: p.title, color: p.color })));
+
 export const skills = [
-  { label: 'Branding & Visual Identity', bg: '#FCD34D' },
-  { label: 'Illustration', bg: '#8FD3DC' },
-  { label: 'Adobe Creative Suite', bg: '#F5B4CF' },
-  { label: 'Layout & Composition', bg: '#D7A9D3' },
-  { label: 'Print & Digital Design', bg: '#F2A3A6' },
-  { label: 'Typography', bg: '#9FD3AE' },
+  'Branding & Visual Identity',
+  'Illustration',
+  'Adobe Creative Suite',
+  'Layout & Composition',
+  'Print & Digital Design',
+  'Typography',
 ];
 
-/** Paint blobs on the wooden palette: page they open, centre on the 268×224 palette, splash outline and satellite drops. */
-export const paints: Array<{
-  page: number;
-  cx: number;
-  cy: number;
-  path: string;
-  drops: Array<[number, number, number]>;
-  shine: [number, number, number, number];
-}> = [
-  { page: 4, cx: 78, cy: 60, path: 'M 0,-26 C 10,-32 24,-24 26,-10 C 34,-3 29,11 17,17 C 21,27 9,33 -1,27 C -9,33 -22,26 -22,13 C -31,14 -31,0 -23,-9 C -27,-20 -15,-28 -5,-26 Z', drops: [[32, -12, 5], [36, 10, 4], [-28, -18, 3], [20, -33, 3]], shine: [-5, -8, 8, 6] },
-  { page: 5, cx: 140, cy: 44, path: 'M 4,-28 C 14,-36 28,-26 27,-12 C 35,-4 30,12 18,18 C 23,29 10,35 0,29 C -8,35 -21,28 -21,15 C -31,16 -32,2 -23,-7 C -29,-18 -18,-30 -7,-28 Z', drops: [[-30, 18, 5], [30, -18, 4], [18, 33, 4], [-14, -34, 3]], shine: [-5, -8, 8, 6] },
-  { page: 6, cx: 204, cy: 54, path: 'M -2,-26 C 8,-34 24,-26 25,-11 C 33,-3 27,13 15,19 C 20,29 7,35 -3,29 C -11,34 -23,27 -23,14 C -32,15 -32,1 -23,-8 C -28,-20 -16,-30 -5,-27 Z', drops: [[-32, 12, 5], [28, 24, 4], [-16, -34, 3], [34, -8, 3]], shine: [-5, -8, 8, 6] },
-  { page: 3, cx: 34, cy: 118, path: 'M 2,-24 C 12,-30 24,-22 24,-8 C 32,-1 27,13 16,18 C 20,28 8,32 -1,27 C -9,33 -21,25 -21,12 C -30,13 -30,0 -22,-8 C -27,-19 -15,-26 -5,-25 Z', drops: [[30, -10, 5], [-24, 22, 4], [16, -30, 3], [-28, -8, 3]], shine: [-5, -8, 8, 6] },
-  { page: 11, cx: 130, cy: 122, path: 'M 0,-34 C 12,-42 30,-32 32,-16 C 42,-7 36,14 22,22 C 28,35 14,42 2,36 C -8,43 -24,35 -25,20 C -37,22 -38,5 -28,-7 C -35,-22 -20,-38 -7,-35 Z', drops: [[40, -18, 7], [-38, 18, 6], [24, 42, 6], [-22, -40, 5], [44, 12, 4]], shine: [-6, -10, 10, 7] },
-  { page: 7, cx: 226, cy: 112, path: 'M 3,-25 C 13,-31 26,-23 26,-9 C 34,-2 28,12 17,18 C 22,27 9,33 -1,28 C -9,33 -21,26 -21,13 C -30,14 -30,0 -22,-9 C -27,-19 -15,-27 -5,-25 Z', drops: [[-30, -16, 5], [30, 18, 4], [-18, 32, 4], [22, -32, 3]], shine: [-5, -8, 8, 6] },
-  { page: 10, cx: 64, cy: 184, path: 'M 1,-26 C 11,-33 25,-25 25,-11 C 33,-4 28,12 17,17 C 21,27 9,33 -1,27 C -9,33 -21,25 -21,12 C -30,13 -30,0 -22,-9 C -27,-19 -15,-27 -5,-26 Z', drops: [[30, -14, 5], [-28, 16, 4], [-12, -32, 4], [24, 30, 3]], shine: [-5, -8, 8, 6] },
-  { page: 9, cx: 130, cy: 192, path: 'M 4,-27 C 14,-34 28,-26 27,-11 C 35,-4 30,12 18,18 C 23,28 10,34 0,28 C -8,34 -21,26 -21,13 C -30,15 -31,1 -23,-8 C -28,-19 -17,-29 -6,-27 Z', drops: [[-34, -12, 5], [34, 14, 4], [16, -34, 4], [-20, 32, 3]], shine: [-5, -8, 8, 6] },
-  { page: 8, cx: 198, cy: 182, path: 'M 2,-25 C 12,-31 25,-23 25,-9 C 33,-2 27,12 16,18 C 22,28 9,33 -1,27 C -9,33 -22,25 -22,12 C -30,13 -31,0 -23,-9 C -27,-19 -16,-27 -6,-25 Z', drops: [[-32, -14, 5], [32, 12, 4], [-14, 34, 4], [20, -32, 3]], shine: [-5, -8, 8, 6] },
+export const apps = ['Ai', 'Ps', 'Id', 'Xd', 'Ae'];
+
+/** Where each page's paint sits on the 268 x 224 board, clockwise from the bottom left. */
+export const paints = [
+  { page: 3, x: 88, y: 180 },
+  { page: 4, x: 48, y: 150 },
+  { page: 5, x: 36, y: 107 },
+  { page: 6, x: 55, y: 66 },
+  { page: 7, x: 95, y: 40 },
+  { page: 8, x: 140, y: 33 },
+  { page: 9, x: 184, y: 45 },
+  { page: 10, x: 218, y: 74 },
+  { page: 11, x: 229, y: 115 },
 ];
+
+/** A page's paint, or red where the paint is white and would vanish on the paper. */
+export const inkOf = (p: Page) => (p.color === '#FFFFFF' ? RED : p.color);
 
 export const pageById = (n: number) => pages[n - 1];
 export const sectionId = (n: number) => `page-${n}`;

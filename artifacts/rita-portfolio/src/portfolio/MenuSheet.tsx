@@ -2,15 +2,13 @@ import { useEffect, useRef, type MouseEvent } from 'react';
 import { Download, X } from 'lucide-react';
 
 import { PDF_URL, pageById, paints, sectionId } from './data';
+import { Blob } from './PaintPalette';
 
 type Props = {
   current: number;
   onClose: () => void;
   goTo: (page: number) => void;
 };
-
-/** Tile order on the sheet: About first, projects in page order, Social Work last. */
-const ORDER = [3, 4, 5, 6, 7, 8, 9, 10, 11];
 
 /** Bottom sheet that replaces the wooden palette on tablets and phones. */
 export function MenuSheet({ current, onClose, goTo }: Props) {
@@ -73,9 +71,8 @@ export function MenuSheet({ current, onClose, goTo }: Props) {
           </button>
         </div>
         <ul className="menu__grid">
-          {ORDER.map((n) => {
+          {paints.map(({ page: n }) => {
             const page = pageById(n);
-            const paint = paints.find((p) => p.page === n)!;
             const isCurrent = current === n;
             return (
               <li key={n}>
@@ -85,14 +82,8 @@ export function MenuSheet({ current, onClose, goTo }: Props) {
                   aria-current={isCurrent ? 'true' : undefined}
                   onClick={pick(n)}
                 >
-                  <svg width="54" height="54" viewBox="-40 -40 80 80" aria-hidden="true">
-                    {paint.drops.slice(0, 2).map(([dx, dy, r], i) => (
-                      <circle key={i} cx={dx} cy={dy} r={r} fill={page.color} />
-                    ))}
-                    <path d={paint.path} fill={page.color} stroke={page.dark} strokeWidth="1.2" />
-                    {page.color !== '#FFFFFF' && (
-                      <ellipse cx="-5" cy="-8" rx="8" ry="6" fill="#FFFFFF" opacity="0.35" />
-                    )}
+                  <svg width="54" height="54" viewBox="-20 -20 40 40" aria-hidden="true">
+                    <Blob color={page.color} />
                   </svg>
                   <span className="tile__label">{page.title}</span>
                   <span className="tile__num">{page.num}</span>
